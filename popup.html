@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Full Page Screenshot</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #f7f7f5;
+    --surface: #ffffff;
+    --track: #ededeb;
+    --hover: #ededeb;
+    --line: #e2e2de;
+    --ink: #161616;
+    --muted: #6b6b66;
+    --accent: #d94826;
+    --kbd-bg: #ffffff;
+    --kbd-border: #d8d8d3;
+    --kbd-shadow: #c9c9c3;
+    --thumb-shadow: 0 1px 2px rgba(0, 0, 0, 0.08), 0 0 0 1px rgba(0, 0, 0, 0.04);
+    --toggle-on: #161616;
+    --toggle-knob: #ffffff;
+    --err: #c4361d;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #141414;
+      --surface: #1c1c1c;
+      --track: #262626;
+      --hover: #262626;
+      --line: #2c2c2c;
+      --ink: #f2f2f0;
+      --muted: #8e8e88;
+      --kbd-bg: #1c1c1c;
+      --kbd-border: #333333;
+      --kbd-shadow: #3d3d3d;
+      --thumb-shadow: 0 1px 2px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.06);
+      --toggle-on: #f2f2f0;
+      --toggle-knob: #141414;
+      --err: #f06e56;
+    }
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    width: 264px;
+    background: var(--bg);
+    color: var(--ink);
+    font: 500 13px/1.35 -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 11px 12px 10px;
+    border-bottom: 1px solid var(--line);
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+  .mark {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    color: var(--ink);
+  }
+  .title {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    white-space: nowrap;
+  }
+  .ver {
+    font-size: 11px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    color: var(--muted);
+  }
+  .menu {
+    padding: 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .item {
+    width: 100%;
+    border: 0;
+    background: transparent;
+    color: var(--ink);
+    border-radius: 8px;
+    padding: 8px 8px;
+    font: 500 13px/1.2 inherit;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    text-align: left;
+    transition: background 110ms ease;
+  }
+  .item:hover { background: var(--hover); }
+  .item:active { background: var(--line); }
+  .item:focus-visible { outline: 1.5px solid var(--ink); outline-offset: -1.5px; }
+  .item-left {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+  }
+  .ico {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    color: var(--muted);
+    transition: color 110ms ease;
+  }
+  .item:hover .ico { color: var(--ink); }
+  kbd {
+    font: 500 10px/1 ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+    padding: 3px 5px;
+    border-radius: 4px;
+    background: var(--kbd-bg);
+    border: 1px solid var(--kbd-border);
+    box-shadow: 0 1px 0 var(--kbd-shadow);
+    color: var(--muted);
+    white-space: nowrap;
+    letter-spacing: 0.01em;
+  }
+  kbd.unset {
+    opacity: 0.55;
+    font-style: italic;
+    box-shadow: none;
+  }
+  .sep {
+    height: 1px;
+    background: var(--line);
+  }
+  .opts {
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+  }
+  .opt-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .opt-label {
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--ink);
+  }
+  .opt-sub {
+    display: block;
+    font-size: 11px;
+    font-weight: 400;
+    color: var(--muted);
+    margin-top: 1px;
+  }
+  .seg {
+    display: inline-flex;
+    background: var(--track);
+    border-radius: 7px;
+    padding: 2px;
+    gap: 2px;
+  }
+  .seg button {
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    font: 600 11.5px/1 inherit;
+    padding: 5px 11px;
+    border-radius: 5px;
+    cursor: pointer;
+    letter-spacing: 0.02em;
+    transition: background 120ms ease, color 120ms ease, box-shadow 120ms ease;
+  }
+  .seg button:hover:not(.active) { color: var(--ink); }
+  .seg button.active {
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: var(--thumb-shadow);
+  }
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .switch {
+    position: relative;
+    width: 32px;
+    height: 18px;
+    flex-shrink: 0;
+  }
+  .switch input {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+  }
+  .switch-track {
+    position: absolute;
+    inset: 0;
+    border-radius: 999px;
+    background: var(--track);
+    border: 1px solid var(--line);
+    transition: background 140ms ease, border-color 140ms ease;
+  }
+  .switch-track::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--surface);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
+    transition: transform 140ms ease, background 140ms ease;
+  }
+  .switch input:checked + .switch-track {
+    background: var(--toggle-on);
+    border-color: var(--toggle-on);
+  }
+  .switch input:checked + .switch-track::after {
+    transform: translateX(14px);
+    background: var(--toggle-knob);
+  }
+  .switch input:focus-visible + .switch-track {
+    outline: 1.5px solid var(--ink);
+    outline-offset: 2px;
+  }
+  .err {
+    display: none;
+    margin: 0 12px 10px;
+    padding: 7px 9px;
+    border-radius: 6px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    font-size: 11.5px;
+    line-height: 1.35;
+    color: var(--err);
+  }
+  .foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 12px 9px;
+    border-top: 1px solid var(--line);
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .foot a {
+    color: var(--muted);
+    text-decoration: none;
+    cursor: pointer;
+    transition: color 110ms ease;
+  }
+  .foot a:hover {
+    color: var(--ink);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+</style>
+</head>
+<body>
+  <div class="head">
+    <div class="brand">
+      <svg class="mark" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+        <path d="M2.25 5.5V3.5A1.25 1.25 0 0 1 3.5 2.25h2M10.5 2.25h2A1.25 1.25 0 0 1 13.75 3.5v2M13.75 10.5v2a1.25 1.25 0 0 1-1.25 1.25h-2M5.5 13.75h-2a1.25 1.25 0 0 1-1.25-1.25v-2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="10.5" cy="5.5" r="1.25" fill="#d94826"/>
+      </svg>
+      <span class="title">Full Page Screenshot</span>
+    </div>
+    <span class="ver">0.8.2</span>
+  </div>
+
+  <div class="menu">
+    <button id="btn-full" class="item" type="button">
+      <span class="item-left">
+        <svg class="ico" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <rect x="3" y="2" width="10" height="12" rx="1.75" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M5.75 5.25h4.5M5.75 8h4.5M5.75 10.75h2.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+        <span>Full Page</span>
+      </span>
+      <kbd id="kbd-full" title="Keyboard shortcut">Alt+Shift+P</kbd>
+    </button>
+
+    <button id="btn-region" class="item" type="button">
+      <span class="item-left">
+        <svg class="ico" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="M2.5 5.25V3.5a1 1 0 0 1 1-1h1.75M10.75 2.5h1.75a1 1 0 0 1 1 1v1.75M13.5 10.75v1.75a1 1 0 0 1-1 1h-1.75M5.25 13.5H3.5a1 1 0 0 1-1-1v-1.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M8 5.5v5M5.5 8h5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+        <span>Select Region</span>
+      </span>
+      <kbd id="kbd-region" title="Keyboard shortcut">Alt+Shift+Z</kbd>
+    </button>
+  </div>
+
+  <div class="sep"></div>
+
+  <div class="opts">
+    <div class="opt-row">
+      <span class="opt-label">Format</span>
+      <div class="seg" role="group" aria-label="Format">
+        <button type="button" data-fmt="png" class="active">PNG</button>
+        <button type="button" data-fmt="pdf">PDF</button>
+      </div>
+    </div>
+
+    <label class="toggle-row">
+      <span>
+        <span class="opt-label">Open Editor</span>
+        <span class="opt-sub">Blur or mask</span>
+      </span>
+      <span class="switch">
+        <input id="chk-annotate" type="checkbox">
+        <span class="switch-track"></span>
+      </span>
+    </label>
+  </div>
+
+  <div id="err" class="err"></div>
+
+  <div class="foot">
+    <a id="lnk-shortcuts" role="button" tabindex="0" title="Customize keyboard shortcuts (PNG)">Shortcuts</a>
+    <a id="lnk-support" href="https://ko-fi.com/gamah" target="_blank" rel="noopener noreferrer" title="Support development on Ko-fi">Support</a>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>

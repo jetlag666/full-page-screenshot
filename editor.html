@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Editor — Full Page Screenshot</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #f2f2ef;
+    --bar: #f7f7f5;
+    --surface: #ffffff;
+    --track: #e8e8e4;
+    --hover: #eaeae6;
+    --line: #dfdfd9;
+    --ink: #161616;
+    --muted: #6b6b66;
+    --accent: #d94826;
+    --primary-bg: #161616;
+    --primary-fg: #ffffff;
+    --primary-hover: #2c2c2c;
+    --thumb-shadow: 0 1px 2px rgba(0, 0, 0, 0.08), 0 0 0 1px rgba(0, 0, 0, 0.04);
+    --canvas-border: rgba(0, 0, 0, 0.09);
+    --canvas-shadow: 0 1px 3px rgba(0, 0, 0, 0.06), 0 14px 36px rgba(0, 0, 0, 0.11);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f0f0f;
+      --bar: #141414;
+      --surface: #1c1c1c;
+      --track: #262626;
+      --hover: #242424;
+      --line: #2a2a2a;
+      --ink: #f2f2f0;
+      --muted: #8e8e88;
+      --primary-bg: #f2f2f0;
+      --primary-fg: #141414;
+      --primary-hover: #ffffff;
+      --thumb-shadow: 0 1px 2px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.06);
+      --canvas-border: rgba(255, 255, 255, 0.09);
+      --canvas-shadow: 0 1px 3px rgba(0, 0, 0, 0.4), 0 18px 48px rgba(0, 0, 0, 0.6);
+    }
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    font: 500 13px/1.3 -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .toolbar {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    min-height: 48px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding: 7px 16px;
+    background: var(--bar);
+    border-bottom: 1px solid var(--line);
+  }
+  .seg {
+    display: inline-flex;
+    background: var(--track);
+    border-radius: 7px;
+    padding: 2px;
+    gap: 2px;
+  }
+  .seg button {
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    padding: 6px 10px;
+    border-radius: 5px;
+    font: 500 12.5px/1 inherit;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: background 120ms ease, color 120ms ease, box-shadow 120ms ease;
+  }
+  .seg button:hover:not(.active) { color: var(--ink); }
+  .seg button.active {
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: var(--thumb-shadow);
+  }
+  .vsep {
+    width: 1px;
+    height: 18px;
+    background: var(--line);
+    flex-shrink: 0;
+  }
+  .size {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--muted);
+    font-size: 12px;
+  }
+  .dot-wrap {
+    width: 20px;
+    height: 20px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .brush-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--ink);
+    display: block;
+    transition: width 80ms ease, height 80ms ease;
+  }
+  .size input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 96px;
+    height: 4px;
+    border-radius: 999px;
+    background: var(--track);
+    outline: none;
+    cursor: pointer;
+  }
+  .size input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    background: var(--ink);
+    border: 2px solid var(--bar);
+    box-shadow: 0 0 0 1px var(--line);
+    cursor: pointer;
+  }
+  .size span.val {
+    min-width: 36px;
+    font-variant-numeric: tabular-nums;
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+  .btn {
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--ink);
+    padding: 6px 10px;
+    border-radius: 7px;
+    font: 500 12.5px/1 inherit;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: background 110ms ease, border-color 110ms ease, color 110ms ease, opacity 110ms ease;
+  }
+  .btn:hover:not(:disabled) { background: var(--hover); }
+  .btn:disabled { opacity: 0.36; cursor: not-allowed; }
+  .btn-ghost { color: var(--muted); }
+  .btn-ghost:hover:not(:disabled) { color: var(--ink); }
+  .btn-outline {
+    background: var(--surface);
+    border-color: var(--line);
+    color: var(--ink);
+    padding: 7px 11px;
+  }
+  .btn-outline:hover:not(:disabled) { background: var(--hover); }
+  .btn-primary {
+    background: var(--primary-bg);
+    border-color: var(--primary-bg);
+    color: var(--primary-fg);
+    padding: 7px 12px;
+    font-weight: 600;
+  }
+  .btn-primary:hover:not(:disabled) {
+    background: var(--primary-hover);
+    border-color: var(--primary-hover);
+  }
+  .ico {
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+  }
+  .spacer { flex: 1; }
+  .status {
+    font-size: 12px;
+    color: var(--muted);
+    min-width: 8px;
+    white-space: nowrap;
+  }
+  .stage {
+    flex: 1;
+    padding: 28px;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    overflow: auto;
+  }
+  canvas {
+    max-width: 100%;
+    height: auto;
+    background: #ffffff;
+    border-radius: 4px;
+    border: 1px solid var(--canvas-border);
+    box-shadow: var(--canvas-shadow);
+    cursor: crosshair;
+    touch-action: none;
+  }
+  .empty {
+    padding: 56px 24px;
+    color: var(--muted);
+    font-size: 13px;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+  <div class="toolbar">
+    <div class="seg" role="group" aria-label="Tool">
+      <button id="tool-blur" type="button" class="active">
+        <svg class="ico" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="M8 2.25S3.75 7.1 3.75 10a4.25 4.25 0 0 0 8.5 0C12.25 7.1 8 2.25 8 2.25Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+          <path d="M6.25 10.5a1.75 1.75 0 0 0 1.75 1.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+        <span>Blur</span>
+      </button>
+      <button id="tool-mask" type="button">
+        <svg class="ico" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <rect x="2.25" y="4" width="11.5" height="8" rx="1.5" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M2.75 11.25 13.25 4.75" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+        <span>Mask</span>
+      </button>
+    </div>
+
+    <span class="vsep" aria-hidden="true"></span>
+
+    <label class="size" title="Brush size">
+      <span class="dot-wrap" aria-hidden="true"><span id="brush-dot" class="brush-dot"></span></span>
+      <input id="brush-size" type="range" min="14" max="72" value="32">
+      <span id="brush-val" class="val">32 px</span>
+    </label>
+
+    <span class="vsep" aria-hidden="true"></span>
+
+    <button id="btn-undo" class="btn btn-ghost" type="button" disabled title="Undo (Ctrl+Z)">
+      <svg class="ico" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+        <path d="M4.25 6.25H10a3.25 3.25 0 1 1 0 6.5H7.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M6.25 3.75 3.75 6.25l2.5 2.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span>Undo</span>
+    </button>
+
+    <button id="btn-reset" class="btn btn-ghost" type="button" title="Reset image">
+      <svg class="ico" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+        <path d="M3.25 8a4.75 4.75 0 1 0 1.4-3.36L3.25 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M3.25 3.25V6H6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span>Reset</span>
+    </button>
+
+    <span class="spacer"></span>
+    <span id="status" class="status"></span>
+
+    <button id="btn-pdf" class="btn btn-outline" type="button">
+      <svg class="ico" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+        <path d="M8 2.5v7.25M5.25 7.25 8 10l2.75-2.75M3 12.75h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span>PDF</span>
+    </button>
+
+    <button id="btn-png" class="btn btn-primary" type="button">
+      <svg class="ico" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+        <path d="M8 2.5v7.25M5.25 7.25 8 10l2.75-2.75M3 12.75h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span>Save PNG</span>
+    </button>
+  </div>
+  <div class="stage" id="stage">
+    <canvas id="canvas"></canvas>
+  </div>
+  <script src="editor.js"></script>
+</body>
+</html>
