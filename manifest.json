@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Full Page Screenshot",
-  "version": "0.8.2",
+  "version": "0.8.3",
   "description": "Capture full pages or selected regions, export to PNG or PDF, and blur sensitive details. 100% local.",
   "permissions": [
     "activeTab",
@@ -31,13 +31,13 @@
       "suggested_key": {
         "default": "Alt+Shift+P"
       },
-      "description": "Capture full page (PNG)"
+      "description": "Capture full page"
     },
     "capture-region": {
       "suggested_key": {
         "default": "Alt+Shift+Z"
       },
-      "description": "Capture selected region (PNG)"
+      "description": "Capture selected region"
     }
   }
 }

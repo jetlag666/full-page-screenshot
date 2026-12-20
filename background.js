@@ -1,4 +1,4 @@
-// Full Page Screenshot v0.8.2 — store-friendly (activeTab, scripting, offscreen, downloads).
+// Full Page Screenshot v0.8.3 — store-friendly (activeTab, scripting, offscreen, downloads).
 const RESTRICTED = [/^chrome:/, /^brave:/, /^edge:/, /^about:/, /^file:/, /^chrome-extension:/, /^view-source:/, /^devtools:/, /^https:\/\/chrome\.google\.com\/webstore/, /^https:\/\/chromewebstore\.google\.com/];
 const MIN_CAPTURE_INTERVAL = 550;
 const OFFSCREEN_URL = "offscreen.html";
@@ -216,7 +216,14 @@ chrome.commands.onCommand.addListener(async (command) => {
       return;
     }
     if (busy) return;
-    runCapture({ tabId: tab.id, windowId: tab.windowId, url: tab.url, mode: command === "capture-region" ? "region" : "full", format: "png", annotate: false });
+    let format = "png", annotate = false;
+    try {
+      await ensureOffscreenDocument();
+      const prefs = await toOffscreen({ type: "GET_PREFS" });
+      if (prefs && prefs.format === "pdf") format = "pdf";
+      if (prefs && prefs.annotate) annotate = true;
+    } catch (_) {}
+    runCapture({ tabId: tab.id, windowId: tab.windowId, url: tab.url, mode: command === "capture-region" ? "region" : "full", format, annotate });
   } catch (e) {
     console.warn("Shortcut ignored:", e);
   }

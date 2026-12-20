@@ -72,6 +72,15 @@ async function dataUrlToPdf({ dataUrl }) {
 
 chrome.runtime.onMessage.addListener((msg, _s, send) => {
   if (!msg || msg.target !== "offscreen") return;
+  if (msg.type === "GET_PREFS") {
+    let format = "png", annotate = false;
+    try {
+      if (localStorage.getItem("fps_format") === "pdf") format = "pdf";
+      if (localStorage.getItem("fps_annotate") === "1") annotate = true;
+    } catch (_) {}
+    send({ format, annotate });
+    return;
+  }
   if (msg.type === "INIT_CANVAS") {
     dpr = msg.dpr || 1;
     const fullH = Math.round(msg.height * dpr);

@@ -1,14 +1,37 @@
+const STORAGE_FMT = "fps_format";
+const STORAGE_ANNOTATE = "fps_annotate";
+
 let format = "png";
 const fmtButtons = document.querySelectorAll(".seg button");
 const chkAnnotate = document.getElementById("chk-annotate");
 const errEl = document.getElementById("err");
 
+function applyFormat(value) {
+  format = value === "pdf" ? "pdf" : "png";
+  for (const b of fmtButtons) {
+    b.classList.toggle("active", b.dataset.fmt === format);
+  }
+}
+
+try {
+  const savedFmt = localStorage.getItem(STORAGE_FMT);
+  if (savedFmt === "png" || savedFmt === "pdf") applyFormat(savedFmt);
+  const savedAnnotate = localStorage.getItem(STORAGE_ANNOTATE);
+  if (savedAnnotate === "1" || savedAnnotate === "0") {
+    chkAnnotate.checked = savedAnnotate === "1";
+  }
+} catch (_) { /* storage unavailable */ }
+
 for (const btn of fmtButtons) {
   btn.addEventListener("click", () => {
-    format = btn.dataset.fmt;
-    for (const b of fmtButtons) b.classList.toggle("active", b === btn);
+    applyFormat(btn.dataset.fmt);
+    try { localStorage.setItem(STORAGE_FMT, format); } catch (_) {}
   });
 }
+
+chkAnnotate.addEventListener("change", () => {
+  try { localStorage.setItem(STORAGE_ANNOTATE, chkAnnotate.checked ? "1" : "0"); } catch (_) {}
+});
 
 async function start(mode) {
   errEl.style.display = "none";
