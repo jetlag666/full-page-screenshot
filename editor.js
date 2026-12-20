@@ -9,6 +9,7 @@ const sizeVal = document.getElementById("brush-val");
 const brushDot = document.getElementById("brush-dot");
 const btnUndo = document.getElementById("btn-undo");
 const btnReset = document.getElementById("btn-reset");
+const btnCopy = document.getElementById("btn-copy");
 const btnPng = document.getElementById("btn-png");
 const btnPdf = document.getElementById("btn-pdf");
 
@@ -126,11 +127,32 @@ btnUndo.addEventListener("click", undo);
 btnReset.addEventListener("click", resetCanvas);
 
 window.addEventListener("keydown", (e) => {
-  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") {
+  const key = e.key.toLowerCase();
+  if ((e.ctrlKey || e.metaKey) && key === "z") {
     e.preventDefault();
     undo();
+  } else if ((e.ctrlKey || e.metaKey) && key === "c" && !window.getSelection().toString()) {
+    e.preventDefault();
+    copyToClipboard();
   }
 });
+
+async function copyToClipboard() {
+  if (!origCanvas) return;
+  btnCopy.disabled = true;
+  setStatus("Copying...");
+  try {
+    const blob = await new Promise((resolve, reject) => {
+      canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("PNG encoding failed"))), "image/png");
+    });
+    await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
+    setStatus("Copied to clipboard", 2500);
+  } catch (e) {
+    setStatus("Copy failed: " + ((e && e.message) || e), 4000);
+  } finally {
+    btnCopy.disabled = false;
+  }
+}
 
 async function download(format) {
   if (!origCanvas) return;
@@ -156,6 +178,7 @@ async function download(format) {
   }
 }
 
+btnCopy.addEventListener("click", copyToClipboard);
 btnPng.addEventListener("click", () => download("png"));
 btnPdf.addEventListener("click", () => download("pdf"));
 

@@ -1,4 +1,4 @@
-// Full Page Screenshot v0.8.3 — store-friendly (activeTab, scripting, offscreen, downloads).
+// Full Page Screenshot v0.9.0 — store-friendly (activeTab, scripting, offscreen, downloads).
 const RESTRICTED = [/^chrome:/, /^brave:/, /^edge:/, /^about:/, /^file:/, /^chrome-extension:/, /^view-source:/, /^devtools:/, /^https:\/\/chrome\.google\.com\/webstore/, /^https:\/\/chromewebstore\.google\.com/];
 const MIN_CAPTURE_INTERVAL = 550;
 const OFFSCREEN_URL = "offscreen.html";

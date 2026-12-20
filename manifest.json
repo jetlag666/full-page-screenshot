@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Full Page Screenshot",
-  "version": "0.8.3",
+  "version": "0.9.0",
   "description": "Capture full pages or selected regions, export to PNG or PDF, and blur sensitive details. 100% local.",
   "permissions": [
     "activeTab",
