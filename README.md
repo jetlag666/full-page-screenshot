@@ -2,7 +2,7 @@
 
 A fast, minimalist, 100% local Chrome and Brave extension for capturing full web pages or custom regions, redacting sensitive details with a built-in blur/mask editor, and exporting to PNG or PDF — with zero tracking, zero accounts, and zero external servers.
 
-> **Chrome Web Store:** Coming soon (submission in progress).
+> **Install from the [Chrome Web Store](https://chromewebstore.google.com/detail/full-page-screenshot/flaolfdkndndbbelbhjmnopicbmdjojg)** (works on Chrome, Brave, Edge, and other Chromium browsers).
 
 ![Full Page Screenshot — Capture & Region Selection](docs/assets/screenshot-1-1280x800.png)
 
@@ -12,7 +12,7 @@ A fast, minimalist, 100% local Chrome and Brave extension for capturing full web
 
 - **Full-page capture:** Scrolls and stitches the entire page behind a smooth curtain, with a live preview and progress indicator.
 - **Custom region selection:** Drag to select any area of a page with 8-handle resize controls.
-- **Built-in Blur & Mask editor:** Paint real Gaussian blur or solid opaque masks over emails, API keys, or private info before saving, with up to 20 undo steps.
+- **Built-in Blur & Mask editor:** Paint real Gaussian blur or solid opaque masks over emails, API keys, or private info before saving or copying (`Ctrl+C`) to the clipboard, with up to 20 undo steps.
 - **Local PNG & PDF export:** Pure client-side PNG and PDF 1.4 generation — no cloud converters or external CDNs.
 - **Keyboard shortcuts:** `Alt+Shift+P` for full-page capture and `Alt+Shift+Z` for region capture (customizable in `chrome://extensions/shortcuts`).
 - **Native light & dark mode:** Adapts automatically to your system theme.
